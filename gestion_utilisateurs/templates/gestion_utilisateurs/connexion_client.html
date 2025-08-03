@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion client - ReGIDESO</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .login-container {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            padding: 2.5rem 2rem 1.5rem 2rem;
+            width: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .login-container h2 {
+            margin-bottom: 1.5rem;
+            color: #222;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        .login-container form {
+            width: 100%;
+        }
+        .login-container label {
+            font-weight: 500;
+            color: #333;
+        }
+        .login-container input[type="text"],
+        .login-container input[type="password"] {
+            width: 100%;
+            padding: 0.7rem;
+            margin: 0.5rem 0 1rem 0;
+            border: 1px solid #b2bec3;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #f5f6fa;
+            transition: border 0.2s;
+        }
+        .login-container input[type="text"]:focus,
+        .login-container input[type="password"]:focus {
+            border: 1.5px solid #2193b0;
+            outline: none;
+        }
+        .login-container button {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(90deg, #2193b0 0%, #6dd5ed 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background 0.2s;
+        }
+        .login-container button:hover {
+            background: linear-gradient(90deg, #6dd5ed 0%, #2193b0 100%);
+        }
+        .login-container .extra-links {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.97rem;
+        }
+        .login-container .extra-links a {
+            color: #2193b0;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .login-container .extra-links a:hover {
+            text-decoration: underline;
+        }
+        .messages {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .messages li {
+            color: #e74c3c;
+            list-style: none;
+            font-size: 0.98rem;
+        }
+        #background-slideshow {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 1s ease-in-out;
+        }
+    </style>
+    {% load static %}
+</head>
+<body>
+    <div id="background-slideshow"></div>
+    <div class="login-container">
+        <h2>Water Manage</h2>
+        {% if form.non_field_errors %}
+            <ul class="messages">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %} 
+        {% if messages %}
+            <ul class="messages">
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <label for="id_client_id">ID client :</label>
+            {{ form.client_id }}
+            <label for="id_password">Mot de passe :</label>
+            {{ form.password }}
+            <button type="submit">Se connecter</button>
+        </form>
+        <div class="extra-links">
+            <span>Connectez-vous pour accéder à votre compte client.</span>
+        </div>
+    </div>
+    <script>
+    const images = [
+        "{% static 'backgrounds/bg1.jpg' %}",
+        "{% static 'backgrounds/bg2.jpg' %}",
+        "{% static 'backgrounds/bg3.jpg' %}",
+        "{% static 'backgrounds/bg4.jpg' %}",
+        "{% static 'backgrounds/bg5.jpg' %}",
+        "{% static 'backgrounds/bg6.jpg' %}",
+        "{% static 'backgrounds/bg7.jpg' %}",
+        // Ajoute autant d'images que tu veux
+    ];
+    let current = 0;
+    function changeBg() {
+        document.getElementById('background-slideshow').style.backgroundImage = `url('${images[current]}')`;
+        current = (current + 1) % images.length;
+    }
+    changeBg();
+    setInterval(changeBg, 6000); // Change toutes les 6 secondes
+    </script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Paiements - Gestion Intelligente de l'Eau</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 240px;
+            background: rgba(0, 40, 85, 0.95);
+            color: white;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .sidebar h2 { margin-bottom: 30px; font-size: 20px; text-align: center; color: #4fc3f7; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 15px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .sidebar a:hover, .sidebar li.active a {
+            background: rgba(79, 195, 247, 0.3);
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(79, 195, 247, 0.3);
+        }
+        .material-icons { font-size: 20px; }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .header h1 {
+            color: #002855;
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-left: 5px solid #4fc3f7;
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card h3 {
+            color: #002855;
+            font-size: 18px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+        .section h2 {
+            color: #002855;
+            font-size: 24px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: bold;
+            color: #002855;
+            margin-bottom: 8px;
+        }
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4fc3f7;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .client-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .client-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4fc3f7, #29b6f6);
+        }
+        .client-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .client-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #002855;
+        }
+        .client-id {
+            background: #4fc3f7;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .client-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #6c757d;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-value {
+            font-size: 14px;
+            color: #002855;
+            font-weight: 600;
+        }
+        .solde-display {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+        }
+        .solde-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #388e3c;
+            margin-bottom: 5px;
+        }
+        .solde-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .paiements-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .paiements-table th,
+        .paiements-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .paiements-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #002855;
+        }
+        .paiements-table tr:hover {
+            background: #f8f9fa;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+        .status-badge.active {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+        .status-badge.inactive {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+        .methode-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+        }
+        .methode-carte_prepayee { background: #007bff; }
+        .methode-especes { background: #28a745; }
+        .methode-mobile_money { background: #ffc107; color: #000; }
+        .methode-virement { background: #17a2b8; }
+        .methode-cheque { background: #6f42c1; }
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+            .main {
+                padding: 20px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .clients-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="sidebar">
+        <h2>💧 Gestion de l'Eau</h2>
+        <ul>
+            <li{% if request.resolver_match.url_name == 'dashboard' %} class="active"{% endif %}>
+                <a href="{% url 'dashboard' %}"><span class="material-icons">dashboard</span> Tableau de bord</a>
+            </li>
+            {% if user.profile.role == 'admin' %}
+                <li{% if request.resolver_match.url_name == 'consommation' %} class="active"{% endif %}>
+                    <a href="{% url 'consommation' %}"><span class="material-icons">group</span> Gestion utilisateur</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'paiements' %} class="active"{% endif %}>
+                    <a href="{% url 'paiements' %}"><span class="material-icons">credit_card</span> Paiements</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'liste_utilisateurs' %} class="active"{% endif %}>
+                    <a href="{% url 'liste_utilisateurs' %}"><span class="material-icons">people</span> Liste utilisateurs</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'parametres_systeme' %} class="active"{% endif %}>
+                    <a href="{% url 'parametres_systeme' %}"><span class="material-icons">settings</span> Paramètres système</a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+    <div class="main">
+        <!-- Garde ici tout ton contenu principal existant (header, stats, forms, tableaux, etc.) -->
+        <div class="header">
+            <h1><span class="material-icons" style="color: #4fc3f7;">credit_card</span>💳 Paiements / Solde - REGIDESO</h1>
+            <p style="color: #6c757d; font-size: 16px;">Gestion des rechargements et suivi des soldes clients</p>
+        </div>
+        <!-- Statistiques -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3><span class="material-icons">payments</span> Paiements ce mois</h3>
+                <div class="stat-value">{{ stats.total_paiements_mois|floatformat:0 }} FC</div>
+            </div>
+            <div class="stat-card">
+                <h3><span class="material-icons">receipt</span> Nombre de paiements</h3>
+                <div class="stat-value">{{ stats.nb_paiements_mois }}</div>
+            </div>
+            <div class="stat-card">
+                <h3><span class="material-icons">account_balance_wallet</span> Total des soldes</h3>
+                <div class="stat-value">{{ stats.total_soldes|floatformat:0 }} FC</div>
+            </div>
+            <div class="stat-card">
+                <h3><span class="material-icons">people</span> Clients avec solde</h3>
+                <div class="stat-value">{{ stats.nb_clients_avec_solde }}</div>
+            </div>
+        </div>
+
+        <!-- Section Rechargement de solde -->
+        <div class="section">
+            <h2><span class="material-icons">add_circle</span> Rechargement de solde</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>{{ form.client_id.label }}</label>
+                        {{ form.client_id }}
+                        {% if form.client_id.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">{{ form.client_id.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label>{{ form.montant.label }}</label>
+                        {{ form.montant }}
+                        {% if form.montant.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">{{ form.montant.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label>{{ form.methode.label }}</label>
+                        {{ form.methode }}
+                        {% if form.methode.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">{{ form.methode.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if form.non_field_errors %}
+                    <div style="color: #dc3545; margin-bottom: 15px; padding: 10px; background: #f8d7da; border-radius: 5px;">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <button type="submit" name="recharger_solde" class="btn-primary">
+                    <span class="material-icons" style="font-size: 18px; margin-right: 8px;">add</span>
+                    Recharger le solde
+                </button>
+            </form>
+        </div>
+
+        <!-- Section Solde restant par client -->
+        <div class="section">
+            <h2><span class="material-icons">account_balance_wallet</span> Solde restant par client</h2>
+            <div class="clients-grid">
+                {% for client in clients_solde %}
+                <div class="client-card">
+                    <div class="client-header">
+                        <div class="client-name">{{ client.nom_complet }}</div>
+                        <div class="client-id">{{ client.client_id }}</div>
+                    </div>
+                    <div class="client-info">
+                        <div class="info-item">
+                            <div class="info-label">Utilisateur</div>
+                            <div class="info-value">{{ client.username }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Quartier</div>
+                            <div class="info-value">{{ client.quartier }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Statut</div>
+                            <div class="info-value">
+                                <span class="status-badge {% if client.actif %}active{% else %}inactive{% endif %}">
+                                    <span class="material-icons" style="font-size: 12px;">
+                                        {% if client.actif %}check_circle{% else %}cancel{% endif %}
+                                    </span>
+                                    {% if client.actif %}Actif{% else %}Inactif{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="solde-display">
+                        <div class="solde-amount">{{ client.solde|floatformat:0 }} FC</div>
+                        <div class="solde-label">Solde actuel</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 40px; color: #666; grid-column: 1 / -1;">
+                    <span class="material-icons" style="font-size: 48px; margin-bottom: 20px;">account_balance_wallet</span>
+                    <h3>Aucun client trouvé</h3>
+                    <p>Aucun client avec un solde n'a été trouvé.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Section Historique des paiements -->
+        <div class="section">
+            <h2><span class="material-icons">history</span> Historique des paiements</h2>
+            <table class="paiements-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>ID Client</th>
+                        <th>Montant</th>
+                        <th>Méthode</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for paiement in paiements %}
+                    <tr>
+                        <td>{{ paiement.date|date:"d/m/Y H:i" }}</td>
+                        <td>{{ paiement.user.username }}</td>
+                        <td>
+                            {% if paiement.user.profile.client_id %}
+                                {{ paiement.user.profile.client_id }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td style="font-weight: bold; color: #28a745;">{{ paiement.montant|floatformat:0 }} FC</td>
+                        <td>
+                            <span class="methode-badge methode-{{ paiement.methode }}">
+                                {% if paiement.methode == 'carte_prepayee' %}Carte prépayée
+                                {% elif paiement.methode == 'especes' %}Espèces
+                                {% elif paiement.methode == 'mobile_money' %}Mobile Money
+                                {% elif paiement.methode == 'virement' %}Virement
+                                {% elif paiement.methode == 'cheque' %}Chèque
+                                {% else %}{{ paiement.methode|title }}{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px; color: #666;">
+                            <span class="material-icons" style="font-size: 48px; margin-bottom: 20px;">receipt</span>
+                            <h3>Aucun paiement trouvé</h3>
+                            <p>Aucun historique de paiement disponible.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

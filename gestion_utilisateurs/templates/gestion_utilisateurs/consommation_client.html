@@ -1,0 +1,194 @@
+{% extends 'gestion_utilisateurs/dashboard.html' %}
+
+{% block title %}Ma Consommation - REGIDESO{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête avec informations du client -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="mb-1">Bonjour, {{ profile.nom_complet|default:user.username }}</h4>
+                            <p class="mb-0">
+                                <strong>ID Client:</strong> {{ profile.client_id }} | 
+                                <strong>Compteur:</strong> {{ profile.numero_compteur|default:"Non renseigné" }} |
+                                <strong>Quartier:</strong> {{ profile.quartier.nom|default:"Non renseigné" }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <h3 class="mb-0">{{ solde|floatformat:2 }} FC</h3>
+                            <small>Solde actuel</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques du client -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h4>{{ consommation_totale|floatformat:0 }} L</h4>
+                    <small>Consommation totale</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h4>{{ consommations.count }}</h4>
+                    <small>Jours de consommation</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h4>{{ paiements.count }}</h4>
+                    <small>Paiements effectués</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body text-center">
+                    <h4>{{ profile.telephone|default:"Non renseigné" }}</h4>
+                    <small>Téléphone</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historique de consommation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Historique de consommation (10 derniers jours)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if consommations %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Consommation (L)</th>
+                                        <th>Débit (L/min)</th>
+                                        <th>Pression (bar)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for consommation in consommations %}
+                                    <tr>
+                                        <td>{{ consommation.date|date:"d/m/Y" }}</td>
+                                        <td>{{ consommation.litres|floatformat:2 }}</td>
+                                        <td>{{ consommation.debit|default:"-"|floatformat:2 }}</td>
+                                        <td>{{ consommation.pression|default:"-"|floatformat:2 }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-info-circle text-muted fa-3x mb-3"></i>
+                            <p class="text-muted">Aucune donnée de consommation disponible pour le moment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historique des paiements -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Historique des paiements (5 derniers)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if paiements %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Montant (FC)</th>
+                                        <th>Litres achetés</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for paiement in paiements %}
+                                    <tr>
+                                        <td>{{ paiement.date|date:"d/m/Y H:i" }}</td>
+                                        <td>{{ paiement.montant|floatformat:2 }}</td>
+                                        <td>{{ paiement.litres_achetes|floatformat:2 }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-info-circle text-muted fa-3x mb-3"></i>
+                            <p class="text-muted">Aucun paiement effectué pour le moment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    margin-bottom: 1rem;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+}
+
+.bg-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+}
+
+.bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%) !important;
+}
+
+.bg-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #117a8b 100%) !important;
+}
+
+.bg-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%) !important;
+}
+
+.bg-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #545b62 100%) !important;
+}
+</style>
+{% endblock %} 

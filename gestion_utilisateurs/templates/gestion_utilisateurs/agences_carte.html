@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Nos agences à Kinshasa - REGIDESO</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        h2 {
+            color: #002855;
+            margin-top: 30px;
+            text-align: center;
+        }
+        .agence-list {
+            max-width: 600px;
+            margin: 40px auto 0 auto;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            padding: 2rem 2rem 1.5rem 2rem;
+        }
+        .agence-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .agence-item:last-child {
+            border-bottom: none;
+        }
+        .agence-item:hover {
+            background: #f0f8ff;
+        }
+        #map-agence {
+            display: none;
+            height: 400px;
+            max-width: 700px;
+            margin: 30px auto;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .btn-retour {
+            display: block;
+            margin: 0 auto 20px auto;
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: bold;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 195, 247, 0.15);
+        }
+        .btn-retour:hover {
+            background: linear-gradient(135deg, #29b6f6, #4fc3f7);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h2>Nos agences à Kinshasa</h2>
+    <div class="agence-list" id="agenceList">
+        <div class="agence-item" onclick="showMap('Agence Gombe', -4.320, 15.312)"><b>Agence Gombe</b><br>Adresse : 12 Av. du Port, Gombe</div>
+        <div class="agence-item" onclick="showMap('Agence Kintambo', -4.350, 15.280)"><b>Agence Kintambo</b><br>Adresse : 45 Av. Kasa-Vubu, Kintambo</div>
+        <div class="agence-item" onclick="showMap('Agence Limete', -4.383, 15.330)"><b>Agence Limete</b><br>Adresse : 78 Bd Lumumba, Limete</div>
+        <div class="agence-item" onclick="showMap('Agence Ngaliema', -4.400, 15.250)"><b>Agence Ngaliema</b><br>Adresse : 23 Av. de la Paix, Ngaliema</div>
+    </div>
+    <div id="map-agence"></div>
+    <button class="btn-retour" id="btnRetour" style="display:none;" onclick="hideMap()">&larr; Retour à la liste</button>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        function showMap(nom, lat, lng) {
+            document.getElementById('agenceList').style.display = 'none';
+            document.getElementById('map-agence').style.display = 'block';
+            document.getElementById('btnRetour').style.display = 'block';
+            // Créer la carte
+            var mapDiv = document.getElementById('map-agence');
+            mapDiv.innerHTML = ""; // Reset
+            var map = L.map('map-agence').setView([lat, lng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            L.marker([lat, lng]).addTo(map).bindPopup('<b>' + nom + '</b>').openPopup();
+            // Itinéraire depuis la position de l'utilisateur si possible
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    var userLat = position.coords.latitude;
+                    var userLng = position.coords.longitude;
+                    var userMarker = L.marker([userLat, userLng], {icon: L.icon({
+                        iconUrl: 'https://cdn-icons-png.flaticon.com/512/64/64113.png',
+                        iconSize: [32, 32],
+                        iconAnchor: [16, 32]
+                    })}).addTo(map);
+                    userMarker.bindPopup("<b>Vous êtes ici</b>").openPopup();
+                    // Tracer une ligne entre l'utilisateur et l'agence
+                    var latlngs = [ [userLat, userLng], [lat, lng] ];
+                    var polyline = L.polyline(latlngs, {color: 'blue', weight: 4, dashArray: '8,8'}).addTo(map);
+                    map.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+                }, function() {
+                    // Si refus ou erreur, ne rien faire
+                });
+            }
+        }
+        function hideMap() {
+            document.getElementById('map-agence').style.display = 'none';
+            document.getElementById('btnRetour').style.display = 'none';
+            document.getElementById('agenceList').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

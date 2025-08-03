@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Espace Client - REGIDESO</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(0, 40, 85, 0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+        
+        .navbar-brand {
+            color: #4fc3f7 !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .main-container {
+            padding: 30px 0;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 25px;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+            padding: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+        
+        .stat-card.warning {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+        }
+        
+        .stat-card.danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+        
+        .stat-card.info {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+            margin-bottom: 15px;
+        }
+        
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .table th {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: white;
+            border: none;
+            font-weight: bold;
+        }
+        
+        .btn-custom {
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #002855;
+        }
+        
+        .info-value {
+            color: #6c757d;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .payment-method {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #4fc3f7;
+        }
+        
+        .logout-btn {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Styles pour le diaporama d'arrière-plan */
+        #background-slideshow {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 1s ease-in-out;
+        }
+
+        #background-slideshow img {
+            width: 100%;
+            height: auto;
+            min-height: 100%;
+            object-fit: cover;
+        }
+    </style>
+    {% load static %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-tint me-2"></i>REGIDESO - Espace Client
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-user me-1"></i>{{ user.username }}
+                </span>
+                <a href="{% url 'deconnexion_client' %}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="container">
+            <!-- Messages d'alerte -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-custom alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- En-tête avec informations personnelles -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-circle me-2"></i>
+                        Bienvenue, {{ infos_personnelles.nom_complet }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-label">ID Client:</span>
+                                <span class="info-value">{{ infos_personnelles.client_id }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Adresse:</span>
+                                <span class="info-value">{{ infos_personnelles.adresse }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Quartier:</span>
+                                <span class="info-value">{{ infos_personnelles.quartier }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-label">Numéro de compteur:</span>
+                                <span class="info-value">{{ infos_personnelles.numero_compteur }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Téléphone:</span>
+                                <span class="info-value">{{ infos_personnelles.telephone }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Email:</span>
+                                <span class="info-value">{{ infos_personnelles.email }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques principales -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card success">
+                        <div class="stat-value">{{ stats.solde|floatformat:0 }}</div>
+                        <div class="stat-label">Solde disponible (FC)</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card info">
+                        <div class="stat-value">{{ stats.consommation_aujourd_hui|floatformat:0 }}</div>
+                        <div class="stat-label">Consommation aujourd'hui (L)</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card warning">
+                        <div class="stat-value">{{ stats.consommation_semaine|floatformat:0 }}</div>
+                        <div class="stat-label">Cette semaine (L)</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ stats.consommation_mois|floatformat:0 }}</div>
+                        <div class="stat-label">Ce mois (L)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alertes et notifications -->
+            {% if alertes %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell me-2"></i>
+                        Alertes et Notifications
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for alerte in alertes %}
+                        <div class="alert alert-{{ alerte.type }} alert-custom">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            {{ alerte.message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <!-- Graphique de consommation -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Historique de consommation (7 derniers jours)
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="consumptionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Options de paiement -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-credit-card me-2"></i>
+                                Options de paiement
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Option Mobile Money avec bouton qui ouvre le popup -->
+                            <div class="payment-method">
+                                <h6><i class="fas fa-mobile-alt me-2"></i>Mobile Money</h6>
+                                <p class="text-muted mb-2">Rechargez votre compte via Mobile Money</p>
+                                <button type="button" class="btn btn-primary btn-custom btn-sm" onclick="openMobileMoneyPopup()">
+                                    <i class="fas fa-plus me-1"></i>Recharger
+                                </button>
+                            </div>
+                            <div class="payment-method">
+                                <h6><i class="fas fa-university me-2"></i>Virement bancaire</h6>
+                                <p class="text-muted mb-2">Effectuez un virement vers notre compte</p>
+                                <button class="btn btn-secondary btn-custom btn-sm">
+                                    <i class="fas fa-info me-1"></i>Détails
+                                </button>
+                            </div>
+                            <div class="payment-method">
+                                <h6><i class="fas fa-cash-register me-2"></i>Paiement en agence</h6>
+                                <p class="text-muted mb-2">Rendez-vous dans nos agences</p>
+                                <button class="btn btn-info btn-custom btn-sm" onclick="window.location.href='{% url 'agences_carte' %}'">
+                                    <i class="fas fa-map-marker-alt me-1"></i>Localiser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historique des paiements -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Historique des paiements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if paiements %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Montant (FC)</th>
+                                        <th>Méthode</th>
+                                        <th>Statut</th>
+                                        <th>Référence</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for paiement in paiements %}
+                                    <tr>
+                                        <td>{{ paiement.date|date:"d/m/Y H:i" }}</td>
+                                        <td>{{ paiement.montant|floatformat:0 }}</td>
+                                        <td>{{ paiement.methode }}</td>
+                                        <td>
+                                            <span class="badge bg-success">Payé</span>
+                                        </td>
+                                        <td>{{ paiement.id }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>Aucun paiement enregistré</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Paramètres du compte et support -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-cog me-2"></i>
+                                Paramètres du compte
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary btn-custom" onclick="window.location.href='{% url 'changer_mot_de_passe' %}'">
+                                    <i class="fas fa-key me-2"></i>Changer le mot de passe
+                                </button>
+                                <button class="btn btn-outline-info btn-custom">
+                                    <i class="fas fa-bell me-2"></i>Configurer les alertes
+                                </button>
+                                <a href="{% url 'profil' user.id %}" class="btn btn-outline-secondary btn-custom">
+                                    <i class="fas fa-user-edit me-2"></i>Modifier mes informations
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-headset me-2"></i>
+                                Support et Contact
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-item">
+                                <span class="info-label">Téléphone:</span>
+                                <span class="info-value">+243 123 456 789</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Email:</span>
+                                <span class="info-value">support@regideso.cd</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">WhatsApp:</span>
+                                <span class="info-value">+243 987 654 321</span>
+                            </div>
+                            <div class="d-grid gap-2 mt-3">
+                                <button class="btn btn-success btn-custom">
+                                    <i class="fab fa-whatsapp me-2"></i>Chat WhatsApp
+                                </button>
+                                <button class="btn btn-primary btn-custom">
+                                    <i class="fas fa-envelope me-2"></i>Envoyer un email
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diaporama d'arrière-plan -->
+    <div id="background-slideshow">
+        <img src="{% static 'images/slideshow1.jpg' %}" alt="Diaporama 1">
+        <img src="{% static 'images/slideshow2.jpg' %}" alt="Diaporama 2">
+        <img src="{% static 'images/slideshow3.jpg' %}" alt="Diaporama 3">
+    </div>
+
+    <!-- Scripts Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script pour le graphique -->
+    <script>
+        // Données pour le graphique
+        const chartData = {
+            labels: [{% for item in historique_consommation %}'{{ item.jour }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Consommation (L)',
+                data: [{% for item in historique_consommation %}{{ item.litres }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                borderColor: '#4fc3f7',
+                backgroundColor: 'rgba(79, 195, 247, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        };
+
+        // Configuration du graphique
+        const ctx = document.getElementById('consumptionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script>
+const images = [
+    "{% static 'backgrounds/bg1.jpg' %}",
+    "{% static 'backgrounds/bg2.jpg' %}",
+    "{% static 'backgrounds/bg3.jpg' %}",
+    "{% static 'backgrounds/bg4.jpg' %}",
+    "{% static 'backgrounds/bg5.jpg' %}",
+    "{% static 'backgrounds/bg6.jpg' %}",
+    "{% static 'backgrounds/bg7.jpg' %}",
+    // Ajoute autant d'images que tu veux
+];
+let current = 0;
+function changeBg() {
+    document.getElementById('background-slideshow').style.backgroundImage = `url('${images[current]}')`;
+    current = (current + 1) % images.length;
+}
+changeBg();
+setInterval(changeBg, 6000); // Change toutes les 6 secondes
+</script>
+
+<!-- Popup de simulation Mobile Money -->
+<div class="modal fade" id="mobileMoneyModal" tabindex="-1" aria-labelledby="mobileMoneyModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="mobileMoneyForm" onsubmit="return simulateMobileMoney(event)">
+        <div class="modal-header">
+          <h5 class="modal-title" id="mobileMoneyModalLabel">Recharge Mobile Money</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="numero" class="form-label">Numéro Mobile Money</label>
+            <input type="text" class="form-control" id="numero" required placeholder="Ex: +243 89 123 45 67">
+          </div>
+          <div class="mb-3">
+            <label for="montant" class="form-label">Montant à recharger (FC)</label>
+            <input type="number" class="form-control" id="montant" required min="100" placeholder="Ex: 5000">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Simuler le paiement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function openMobileMoneyPopup() {
+    var modal = new bootstrap.Modal(document.getElementById('mobileMoneyModal'));
+    modal.show();
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function simulateMobileMoney(event) {
+    event.preventDefault();
+    var numero = document.getElementById('numero').value;
+    var montant = document.getElementById('montant').value;
+    var modal = bootstrap.Modal.getInstance(document.getElementById('mobileMoneyModal'));
+    fetch("{% url 'simuler_paiement_mobile_money' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie('csrftoken')
+        },
+        body: JSON.stringify({ numero: numero, montant: montant })
+    })
+    .then(response => response.json())
+    .then(data => {
+        modal.hide();
+        if (data.success) {
+            setTimeout(function() {
+                alert('Paiement Mobile Money simulé avec succès !\nNuméro : ' + numero + '\nMontant : ' + montant + ' FC');
+                window.location.reload();
+            }, 500);
+        } else {
+            alert('Erreur lors de la simulation du paiement.');
+        }
+    })
+    .catch(function(error) {
+        alert('Erreur réseau ou serveur.');
+    });
+    return false;
+}
+</script>
+</body>
+</html>

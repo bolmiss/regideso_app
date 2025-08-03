@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des utilisateurs</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        .container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 240px;
+            background: rgba(0, 40, 85, 0.95);
+            color: white;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .sidebar h2 { margin-bottom: 30px; font-size: 20px; text-align: center; color: #4fc3f7; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 15px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .sidebar a:hover, .sidebar li.active a {
+            background: rgba(79, 195, 247, 0.3);
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(79, 195, 247, 0.3);
+        }
+        .material-icons { font-size: 20px; }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+
+        /* Styles du tableau */
+        .main .users-container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            margin: 2rem auto;
+            padding: 2rem;
+            max-width: 900px;
+        }
+        .main h2 {
+            text-align: center;
+            color: #2193b0;
+            margin-bottom: 2rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+        th, td {
+            padding: 0.8rem 0.5rem;
+            text-align: center;
+        }
+        th {
+            background: #e3f6fd;
+            color: #2193b0;
+            font-size: 1.05rem;
+        }
+        tr:nth-child(even) {
+            background: #f5f6fa;
+        }
+        tr:hover {
+            background: #d0eaf7;
+        }
+        .solde {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .conso {
+            font-weight: bold;
+            color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="sidebar">
+        <h2>💧 Gestion de l'Eau</h2>
+        <ul>
+            <li{% if request.resolver_match.url_name == 'dashboard' %} class="active"{% endif %}>
+                <a href="{% url 'dashboard' %}"><span class="material-icons">dashboard</span> Tableau de bord</a>
+            </li>
+            {% if user.profile.role == 'admin' %}
+                <li{% if request.resolver_match.url_name == 'consommation' %} class="active"{% endif %}>
+                    <a href="{% url 'consommation' %}"><span class="material-icons">group</span> Gestion utilisateur</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'paiements' %} class="active"{% endif %}>
+                    <a href="{% url 'paiements' %}"><span class="material-icons">credit_card</span> Paiements</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'liste_utilisateurs' %} class="active"{% endif %}>
+                    <a href="{% url 'liste_utilisateurs' %}"><span class="material-icons">people</span> Liste utilisateurs</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'parametres_systeme' %} class="active"{% endif %}>
+                    <a href="{% url 'parametres_systeme' %}"><span class="material-icons">settings</span> Paramètres système</a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+    <div class="main">
+        <div class="users-container">
+            <h2>👥 Liste des utilisateurs</h2>
+            <!-- Tableau des utilisateurs -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom d'utilisateur</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Quartier</th>
+                        <th>Solde (FCFA)</th>
+                        <th>Consommation totale (L)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in utilisateurs %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.role }}</td>
+                        <td>{{ u.quartier }}</td>
+                        <td class="solde">{{ u.solde|floatformat:0 }}</td>
+                        <td class="conso">{{ u.consommation|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7">Aucun utilisateur enregistré.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <!-- Fin du tableau -->
+        </div>
+    </div>
+</div>
+</body>
+</html>

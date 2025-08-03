@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Paramètres Système - REGIDESO</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 240px;
+            background: rgba(0, 40, 85, 0.95);
+            color: white;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .sidebar h2 { margin-bottom: 30px; font-size: 20px; text-align: center; color: #4fc3f7; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 15px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .sidebar a:hover, .sidebar li.active a {
+            background: rgba(79, 195, 247, 0.3);
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(79, 195, 247, 0.3);
+        }
+        .material-icons { font-size: 20px; }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 195, 247, 0.4);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #4fc3f7;
+            box-shadow: 0 0 0 0.2rem rgba(79, 195, 247, 0.25);
+        }
+        .form-check-input:checked {
+            background-color: #4fc3f7;
+            border-color: #4fc3f7;
+        }
+        .border-bottom {
+            border-bottom: 2px solid !important;
+        }
+        .text-primary { color: #4fc3f7 !important; }
+        .text-warning { color: #ffc107 !important; }
+        .text-info { color: #17a2b8 !important; }
+        .text-secondary { color: #6c757d !important; }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="sidebar">
+        <h2>💧 Gestion de l'Eau</h2>
+        <ul>
+            <li{% if request.resolver_match.url_name == 'dashboard' %} class="active"{% endif %}>
+                <a href="{% url 'dashboard' %}"><span class="material-icons">dashboard</span> Tableau de bord</a>
+            </li>
+            {% if user.profile.role == 'admin' %}
+                <li{% if request.resolver_match.url_name == 'consommation' %} class="active"{% endif %}>
+                    <a href="{% url 'consommation' %}"><span class="material-icons">group</span> Gestion utilisateur</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'paiements' %} class="active"{% endif %}>
+                    <a href="{% url 'paiements' %}"><span class="material-icons">credit_card</span> Paiements</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'liste_utilisateurs' %} class="active"{% endif %}>
+                    <a href="{% url 'liste_utilisateurs' %}"><span class="material-icons">people</span> Liste utilisateurs</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'parametres_systeme' %} class="active"{% endif %}>
+                    <a href="{% url 'parametres_systeme' %}"><span class="material-icons">settings</span> Paramètres système</a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+    <div class="main">
+        <!-- Contenu principal -->
+        <div class="container-fluid mt-4">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="mb-0">
+                                    <i class="fas fa-cogs me-2"></i>
+                                    Configuration des Paramètres Système
+                                </h4>
+                            </div>
+                            <div class="card-body">
+                                {% if messages %}
+                                    {% for message in messages %}
+                                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                            {{ message }}
+                                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+
+                                <form method="post" class="needs-validation" novalidate>
+                                    {% csrf_token %}
+                                    
+                                    <!-- Section Tarification -->
+                                    <div class="row mb-4">
+                                        <div class="col-12">
+                                            <h5 class="text-primary border-bottom pb-2">
+                                                <i class="fas fa-dollar-sign me-2"></i>Tarification
+                                            </h5>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="{{ form.prix_litre.id_for_label }}" class="form-label">
+                                                    Prix par litre (FC)
+                                                </label>
+                                                {{ form.prix_litre }}
+                                                {% if form.prix_litre.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ form.prix_litre.errors.0 }}
+                                                    </div>
+                                                {% endif %}
+                                                <small class="form-text text-muted">
+                                                    Prix en FC par litre d'eau consommée
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Section Seuils d'Alerte -->
+                                    <div class="row mb-4">
+                                        <div class="col-12">
+                                            <h5 class="text-warning border-bottom pb-2">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>Seuils d'Alerte
+                                            </h5>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="{{ form.seuil_fuite_litres_par_heure.id_for_label }}" class="form-label">
+                                                    Seuil de fuite (L/heure)
+                                                </label>
+                                                {{ form.seuil_fuite_litres_par_heure }}
+                                                {% if form.seuil_fuite_litres_par_heure.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ form.seuil_fuite_litres_par_heure.errors.0 }}
+                                                    </div>
+                                                {% endif %}
+                                                <small class="form-text text-muted">
+                                                    Consommation anormale en litres par heure
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="{{ form.seuil_fuite_pression.id_for_label }}" class="form-label">
+                                                    Seuil pression basse (bar)
+                                                </label>
+                                                {{ form.seuil_fuite_pression }}
+                                                {% if form.seuil_fuite_pression.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ form.seuil_fuite_pression.errors.0 }}
+                                                    </div>
+                                                {% endif %}
+                                                <small class="form-text text-muted">
+                                                    Pression minimale avant alerte
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Section Configuration Équipements -->
+                                    <div class="row mb-4">
+                                        <div class="col-12">
+                                            <h5 class="text-info border-bottom pb-2">
+                                                <i class="fas fa-tools me-2"></i>Configuration Équipements
+                                            </h5>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="{{ form.debit_max_compteur.id_for_label }}" class="form-label">
+                                                    Débit max compteur (L/min)
+                                                </label>
+                                                {{ form.debit_max_compteur }}
+                                                {% if form.debit_max_compteur.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ form.debit_max_compteur.errors.0 }}
+                                                    </div>
+                                                {% endif %}
+                                                <small class="form-text text-muted">
+                                                    Débit maximum autorisé
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="{{ form.pression_normale.id_for_label }}" class="form-label">
+                                                    Pression normale (bar)
+                                                </label>
+                                                {{ form.pression_normale }}
+                                                {% if form.pression_normale.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ form.pression_normale.errors.0 }}
+                                                    </div>
+                                                {% endif %}
+                                                <small class="form-text text-muted">
+                                                    Pression normale du réseau
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="{{ form.temps_ouverture_vanne.id_for_label }}" class="form-label">
+                                                    Temps ouverture vanne (sec)
+                                                </label>
+                                                {{ form.temps_ouverture_vanne }}
+                                                {% if form.temps_ouverture_vanne.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ form.temps_ouverture_vanne.errors.0 }}
+                                                    </div>
+                                                {% endif %}
+                                                <small class="form-text text-muted">
+                                                    Durée d'ouverture de la vanne
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Section Paramètres Généraux -->
+                                    <div class="row mb-4">
+                                        <div class="col-12">
+                                            <h5 class="text-secondary border-bottom pb-2">
+                                                <i class="fas fa-sliders-h me-2"></i>Paramètres Généraux
+                                            </h5>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="{{ form.notification_email.id_for_label }}" class="form-label">
+                                                    Email notifications
+                                                </label>
+                                                {{ form.notification_email }}
+                                                {% if form.notification_email.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ form.notification_email.errors.0 }}
+                                                    </div>
+                                                {% endif %}
+                                                <small class="form-text text-muted">
+                                                    Email pour les alertes système
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <div class="form-check form-switch mt-4">
+                                                    {{ form.mode_maintenance }}
+                                                    <label class="form-check-label" for="{{ form.mode_maintenance.id_for_label }}">
+                                                        Mode maintenance
+                                                    </label>
+                                                    <small class="form-text text-muted d-block">
+                                                        Active le mode maintenance du système
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Boutons d'action -->
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="d-flex justify-content-between">
+                                                <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                                                    <i class="fas fa-arrow-left me-2"></i>Retour
+                                                </a>
+                                                <div>
+                                                    <button type="reset" class="btn btn-outline-secondary me-2">
+                                                        <i class="fas fa-undo me-2"></i>Réinitialiser
+                                                    </button>
+                                                    <button type="submit" class="btn btn-primary">
+                                                        <i class="fas fa-save me-2"></i>Enregistrer
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de confirmation -->
+        <div class="modal fade" id="confirmModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        Êtes-vous sûr de vouloir modifier les paramètres du système ? 
+                        Ces changements peuvent affecter le fonctionnement de l'ensemble du réseau.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-primary" id="confirmSave">Confirmer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Validation du formulaire
+    const form = document.querySelector('.needs-validation');
+    
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+
+    // Confirmation avant sauvegarde
+    const submitBtn = document.querySelector('button[type="submit"]');
+    const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    const confirmSaveBtn = document.getElementById('confirmSave');
+
+    submitBtn.addEventListener('click', function(event) {
+        event.preventDefault();
+        confirmModal.show();
+    });
+
+    confirmSaveBtn.addEventListener('click', function() {
+        confirmModal.hide();
+        form.submit();
+    });
+
+    // Réinitialisation du formulaire
+    const resetBtn = document.querySelector('button[type="reset"]');
+    resetBtn.addEventListener('click', function() {
+        if (confirm('Êtes-vous sûr de vouloir réinitialiser tous les champs ?')) {
+            form.reset();
+            form.classList.remove('was-validated');
+        }
+    });
+});
+</script>
+
+<!-- Scripts Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

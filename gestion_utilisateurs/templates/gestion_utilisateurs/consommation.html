@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Consommation - Gestion Intelligente de l'Eau</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 240px;
+            background: rgba(0, 40, 85, 0.95);
+            color: white;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .sidebar h2 { margin-bottom: 30px; font-size: 20px; text-align: center; color: #4fc3f7; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 15px; }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .sidebar a:hover, .sidebar li.active a {
+            background: rgba(79, 195, 247, 0.3);
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(79, 195, 247, 0.3);
+        }
+        .material-icons { font-size: 20px; }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #002855;
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-left: 5px solid #4fc3f7;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            color: #002855;
+            font-size: 18px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        
+        .users-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+        
+        .add-client-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(10px);
+            margin-bottom: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .users-section h2 {
+            color: #002855;
+            font-size: 24px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .user-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .user-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4fc3f7, #29b6f6);
+        }
+        
+        .user-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .user-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #002855;
+        }
+        
+        .user-id {
+            background: #4fc3f7;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .info-label {
+            font-size: 11px;
+            color: #6c757d;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-value {
+            font-size: 13px;
+            color: #002855;
+            font-weight: 600;
+        }
+        
+        .consumption-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .consumption-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        .consumption-dot.warning {
+            background: #ffc107;
+        }
+        
+        .consumption-dot.danger {
+            background: #dc3545;
+        }
+
+        .consumption-dot.inactive {
+            background: #6c757d;
+            animation: none;
+        }
+        
+        .status-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .status-badge.active {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .status-badge.inactive {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .consumption-rate {
+            font-size: 12px;
+            color: #666;
+            font-weight: normal;
+        }
+
+        .real-time-consumption {
+            color: #4fc3f7;
+            font-weight: bold;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+
+        
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="sidebar">
+        <h2>💧 Gestion de l'Eau</h2>
+        <ul>
+            <li{% if request.resolver_match.url_name == 'dashboard' %} class="active"{% endif %}>
+                <a href="{% url 'dashboard' %}"><span class="material-icons">dashboard</span> Tableau de bord</a>
+            </li>
+            {% if user.profile.role == 'admin' %}
+                <li{% if request.resolver_match.url_name == 'consommation' %} class="active"{% endif %}>
+                    <a href="{% url 'consommation' %}"><span class="material-icons">group</span> Gestion utilisateur</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'paiements' %} class="active"{% endif %}>
+                    <a href="{% url 'paiements' %}"><span class="material-icons">credit_card</span> Paiements</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'liste_utilisateurs' %} class="active"{% endif %}>
+                    <a href="{% url 'liste_utilisateurs' %}"><span class="material-icons">people</span> Liste utilisateurs</a>
+                </li>
+                <li{% if request.resolver_match.url_name == 'parametres_systeme' %} class="active"{% endif %}>
+                    <a href="{% url 'parametres_systeme' %}"><span class="material-icons">settings</span> Paramètres système</a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+    <div class="main">
+        <div class="header">
+            <h1><span class="material-icons" style="color: #4fc3f7;">people</span>Gestion des Clients - REGIDESO</h1>
+            <p style="color: #6c757d; font-size: 16px;">Création et gestion des clients avec suivi de consommation</p>
+        </div>
+
+        <!-- Formulaire d'ajout de client -->
+        <div class="add-client-section">
+            <h2 style="color: #002855; font-size: 20px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                <span class="material-icons">person_add</span> Ajouter un Nouveau Client
+            </h2>
+            <form method="post" style="background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+                {% csrf_token %}
+                
+                <!-- Informations de base -->
+                <div style="margin-bottom: 15px;">
+                    <h3 style="color: #002855; margin-bottom: 10px; font-size: 16px; display: flex; align-items: center; gap: 6px;">
+                        <span class="material-icons" style="font-size: 18px;">person</span>
+                        Informations de base
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Nom complet *</label>
+                            {{ form.nom_complet }}
+                            {% if form.nom_complet.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.nom_complet.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Nom d'utilisateur *</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Email *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Numéro de téléphone</label>
+                            {{ form.telephone }}
+                            {% if form.telephone.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.telephone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations de localisation -->
+                <div style="margin-bottom: 15px;">
+                    <h3 style="color: #002855; margin-bottom: 10px; font-size: 16px; display: flex; align-items: center; gap: 6px;">
+                        <span class="material-icons" style="font-size: 18px;">location_on</span>
+                        Localisation
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Quartier</label>
+                            {{ form.quartier }}
+                            {% if form.quartier.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.quartier.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Commune</label>
+                            {{ form.commune }}
+                            {% if form.commune.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.commune.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <label style="display: block; margin-bottom: 6px; font-weight: bold; color: #002855;">Adresse complète</label>
+                        {{ form.adresse }}
+                        {% if form.adresse.errors %}
+                            <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.adresse.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Informations techniques -->
+                <div style="margin-bottom: 15px;">
+                    <h3 style="color: #002855; margin-bottom: 10px; font-size: 16px; display: flex; align-items: center; gap: 6px;">
+                        <span class="material-icons" style="font-size: 18px;">settings</span>
+                        Informations techniques
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">ID Client *</label>
+                            {{ form.client_id }}
+                            {% if form.client_id.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.client_id.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Numéro de compteur</label>
+                            {{ form.numero_compteur }}
+                            {% if form.numero_compteur.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.numero_compteur.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Solde initial (FC)</label>
+                            {{ form.solde_initial }}
+                            {% if form.solde_initial.errors %}
+                                <div style="color: #dc3545; font-size: 11px; margin-top: 3px;">{{ form.solde_initial.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sécurité -->
+                <div style="margin-bottom: 15px;">
+                    <h3 style="color: #002855; margin-bottom: 10px; font-size: 16px; display: flex; align-items: center; gap: 6px;">
+                        <span class="material-icons" style="font-size: 18px;">security</span>
+                        Sécurité
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Mot de passe *</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}
+                                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">{{ form.password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #002855; font-size: 13px;">Confirmer le mot de passe *</label>
+                            {{ form.password_confirm }}
+                            {% if form.password_confirm.errors %}
+                                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">{{ form.password_confirm.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div style="color: #dc3545; margin-bottom: 10px; padding: 8px; background: #f8d7da; border-radius: 5px; font-size: 12px;">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <button type="submit" name="add_client" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; padding: 10px 25px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; font-size: 14px;">
+                    <span class="material-icons" style="font-size: 16px; margin-right: 6px;">add</span>
+                    Créer le Client
+                </button>
+            </form>
+        </div>
+
+        <!-- Section de suppression avancée -->
+        <div class="users-section">
+            <h2><span class="material-icons">delete_sweep</span> Supprimer un Client</h2>
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);">
+                <div style="display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: end; margin-bottom: 20px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #002855;">Rechercher par ID Client ou Nom</label>
+                        <input type="text" id="searchClient" placeholder="Entrez l'ID client (ex: REG001) ou le nom" style="width: 100%; padding: 12px; border: 2px solid #dee2e6; border-radius: 10px; font-size: 14px; transition: border-color 0.3s ease;">
+                    </div>
+                    <button onclick="searchClientForDeletion()" style="background: linear-gradient(135deg, #ffc107, #ff9800); color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: bold; transition: all 0.3s ease;">
+                        <span class="material-icons" style="font-size: 18px; margin-right: 8px;">search</span>
+                        Rechercher
+                    </button>
+                </div>
+                
+                <!-- Résultat de la recherche -->
+                <div id="searchResult" style="display: none; margin-bottom: 20px;">
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #dc3545;">
+                        <h4 style="color: #dc3545; margin: 0 0 15px 0; display: flex; align-items: center; gap: 8px;">
+                            <span class="material-icons">warning</span>
+                            Client trouvé
+                        </h4>
+                        <div id="clientInfo" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                            <!-- Les informations du client seront affichées ici -->
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="confirmDeletion()" style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; transition: all 0.3s ease;">
+                                <span class="material-icons" style="font-size: 16px; margin-right: 5px;">delete_forever</span>
+                                Confirmer la suppression
+                            </button>
+                            <button onclick="cancelSearch()" style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; transition: all 0.3s ease;">
+                                <span class="material-icons" style="font-size: 16px; margin-right: 5px;">cancel</span>
+                                Annuler
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Message d'erreur -->
+                <div id="searchError" style="display: none; background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px; border-left: 4px solid #dc3545;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="material-icons">error</span>
+                        <span id="errorMessage">Client non trouvé</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques générales -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3><span class="material-icons">group</span> Clients Actifs</h3>
+                <div class="stat-value" id="activeClients">0</div>
+            </div>
+            <div class="stat-card">
+                <h3><span class="material-icons">water_drop</span> Consommation Totale</h3>
+                <div class="stat-value" id="totalConsumption">0 L</div>
+            </div>
+            <div class="stat-card">
+                <h3><span class="material-icons">account_balance_wallet</span> Solde Moyen</h3>
+                <div class="stat-value" id="averageBalance">0 FC</div>
+            </div>
+            <div class="stat-card">
+                <h3><span class="material-icons">warning</span> Clients en Alerte</h3>
+                <div class="stat-value" id="activeAlerts">0</div>
+            </div>
+        </div>
+
+        <!-- Section Clients -->
+        <div class="users-section">
+            <h2><span class="material-icons">people</span> Liste des Clients</h2>
+            
+            <!-- Affichage direct des clients (sans JavaScript) -->
+            <div class="users-grid">
+                {% for client in clients %}
+                <div class="user-card">
+                    <div class="user-header">
+                        <div class="user-name">{{ client.nom_complet }}</div>
+                        <div class="user-id">{{ client.client_id }}</div>
+                        <div class="status-indicator">
+                            {% if client.actif %}
+                                <span class="status-badge active" title="Client actif">
+                                    <span class="material-icons" style="font-size: 16px;">check_circle</span>
+                                    Actif
+                                </span>
+                            {% else %}
+                                <span class="status-badge inactive" title="Client inactif">
+                                    <span class="material-icons" style="font-size: 16px;">cancel</span>
+                                    Inactif
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="user-info">
+                        <div class="info-item">
+                            <div class="info-label">Nom d'utilisateur</div>
+                            <div class="info-value">{{ client.username }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Téléphone</div>
+                            <div class="info-value">{{ client.telephone }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Quartier</div>
+                            <div class="info-value">{{ client.quartier }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Solde</div>
+                            <div class="info-value">{{ client.solde }} FC</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Numéro compteur</div>
+                            <div class="info-value">{{ client.numero_compteur }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Dernière connexion</div>
+                            <div class="info-value">{{ client.derniere_connexion }}</div>
+                        </div>
+                    </div>
+                    <div style="margin: 12px 0; padding: 8px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid #4fc3f7;">
+                        <div style="font-size: 11px; color: #666; margin-bottom: 3px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <strong>Adresse:</strong>
+                        </div>
+                        <div style="font-size: 12px; color: #002855; font-weight: 600;">
+                            {{ client.adresse }}
+                        </div>
+                    </div>
+                    <div class="consumption-indicator">
+                        <div class="consumption-dot {% if client.actif %}active{% else %}inactive{% endif %}"></div>
+                        <span style="font-weight: bold; color: #002855; font-size: 13px;">
+                            Consommation: <span class="real-time-consumption" data-client-id="{{ client.id }}">{{ client.consommation }}</span> L
+                            <span class="consumption-rate" data-client-id="{{ client.id }}">(0.0 L/min)</span>
+                        </span>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <form method="POST" style="flex: 1; display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" name="delete_client" value="{{ client.id }}" onclick="return confirm('Êtes-vous sûr de vouloir supprimer le client {{ client.username }} ?')" style="width: 100%; background: linear-gradient(135deg, #dc3545, #c82333); color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; font-size: 12px;">
+                                <span class="material-icons" style="font-size: 14px; margin-right: 4px;">delete</span>
+                                Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 40px; color: #666;">
+                    <span class="material-icons" style="font-size: 48px; margin-bottom: 20px;">people_outline</span>
+                    <h3>Aucun client trouvé</h3>
+                    <p>Créez votre premier client en utilisant le formulaire ci-dessus.</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Section pour le JavaScript (gardée pour les statistiques) -->
+            <div class="users-grid" id="clientsGrid" style="display: none;">
+                <!-- Les cartes clients seront générées ici par JavaScript -->
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // Debug: afficher les données reçues
+    console.log("Données reçues de Django:", '{{ clients|escapejs }}');
+    
+    // Récupération des vrais clients depuis Django
+    const djangoClients = JSON.parse('{{ clients|escapejs }}');
+    console.log("Clients parsés:", djangoClients);
+    
+    // Conversion des clients Django en format compatible
+    const clients = djangoClients.map(client => ({
+        id: client.id,
+        name: client.username,
+        client_id: client.client_id,
+        quartier: client.quartier,
+        consumption: parseFloat(client.consommation).toFixed(1),
+        balance: client.solde,
+        status: getStatus(client.id) // Détermine le statut basé sur l'ID
+    }));
+    
+    console.log("Clients convertis:", clients);
+
+    // Fonction pour générer des noms de quartiers
+    function getQuartierName(userId) {
+        const quartiers = [
+            "Rue des Fleurs", "Avenue Centrale", "Boulevard Sud", "Place du Marché",
+            "Rue du Commerce", "Avenue de la Paix", "Boulevard Nord", "Place de l'Église"
+        ];
+        return quartiers[userId % quartiers.length];
+    }
+
+    // Fonction pour déterminer le statut
+    function getStatus(userId) {
+        const random = Math.random();
+        if (random < 0.7) return "active";
+        if (random < 0.9) return "warning";
+        return "danger";
+    }
+
+    // Mise à jour des statistiques
+    function updateStats() {
+        const activeClients = clients.filter(c => c.status === "active").length;
+        const totalConsumption = clients.reduce((sum, c) => sum + parseFloat(c.consumption), 0);
+        const averageBalance = clients.length > 0 ? Math.round(clients.reduce((sum, c) => sum + c.balance, 0) / clients.length) : 0;
+        const activeAlerts = clients.filter(c => c.status === "warning" || c.status === "danger").length;
+
+        document.getElementById("activeClients").textContent = activeClients;
+        document.getElementById("totalConsumption").textContent = totalConsumption.toFixed(1) + " L";
+        document.getElementById("averageBalance").textContent = averageBalance + " FC";
+        document.getElementById("activeAlerts").textContent = activeAlerts;
+    }
+
+    // Génération des cartes clients
+    function generateClientCards() {
+        const clientsGrid = document.getElementById("clientsGrid");
+        clientsGrid.innerHTML = "";
+
+        clients.forEach(client => {
+            const card = document.createElement("div");
+            card.className = "user-card";
+            
+            const statusClass = client.status === "warning" ? "warning" : 
+                              client.status === "danger" ? "danger" : "active";
+            
+            card.innerHTML = `
+                <div class="user-header">
+                    <div class="user-name">${client.name}</div>
+                    <div class="user-id">${client.client_id}</div>
+                </div>
+                <div class="user-info">
+                    <div class="info-item">
+                        <div class="info-label">Quartier</div>
+                        <div class="info-value">${client.quartier}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Solde</div>
+                        <div class="info-value">${client.balance} FC</div>
+                    </div>
+                </div>
+                <div class="consumption-indicator">
+                    <div class="consumption-dot ${statusClass}"></div>
+                    <span style="font-weight: bold; color: #002855; font-size: 13px;">
+                        Consommation: ${client.consumption} L
+                    </span>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <button class="history-btn" onclick="showHistory('${client.id}')" style="flex: 1; padding: 8px 15px; font-size: 12px;">
+                        <span class="material-icons" style="font-size: 14px; margin-right: 4px;">history</span>
+                        Historique
+                    </button>
+                    <button onclick="deleteClient(${client.id}, '${client.name}')" style="flex: 1; background: linear-gradient(135deg, #dc3545, #c82333); color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; font-size: 12px;">
+                        <span class="material-icons" style="font-size: 14px; margin-right: 4px;">delete</span>
+                        Supprimer
+                    </button>
+                </div>
+            `;
+            
+            clientsGrid.appendChild(card);
+        });
+    }
+
+    // Graphique de consommation
+    function initChart() {
+        const ctx = document.getElementById("consumptionChart").getContext("2d");
+        
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['00h', '04h', '08h', '12h', '16h', '20h', '24h'],
+                datasets: [{
+                    label: 'Consommation Totale (L/min)',
+                    data: [2.1, 1.8, 3.2, 4.5, 3.8, 2.9, 2.1],
+                    borderColor: '#4fc3f7',
+                    backgroundColor: 'rgba(79, 195, 247, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Gestion des filtres de période
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            // Ici on pourrait mettre à jour le graphique selon la période
+        });
+    });
+
+    // Fonction pour supprimer un client
+    window.deleteClient = function(clientId, clientName) {
+        if (confirm(`Êtes-vous sûr de vouloir supprimer le client "${clientName}" ?`)) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.innerHTML = `<input type="hidden" name="delete_client" value="${clientId}">`;
+            document.body.appendChild(form);
+            form.submit();
+        }
+    };
+
+    // Initialisation
+    updateStats();
+    generateClientCards();
+    initChart();
+
+    // Mise à jour en temps réel (simulation)
+    setInterval(() => {
+        // Simuler des changements de consommation en temps réel
+        document.querySelectorAll('.real-time-consumption').forEach(element => {
+            const currentValue = parseFloat(element.textContent);
+            const change = (Math.random() - 0.5) * 0.1; // Changement aléatoire
+            const newValue = Math.max(0, currentValue + change);
+            element.textContent = newValue.toFixed(1);
+            
+            // Mettre à jour le taux de consommation
+            const clientId = element.getAttribute('data-client-id');
+            const rateElement = document.querySelector(`.consumption-rate[data-client-id="${clientId}"]`);
+            if (rateElement) {
+                const rate = (Math.random() * 2 + 0.5).toFixed(1); // 0.5 à 2.5 L/min
+                rateElement.textContent = `(${rate} L/min)`;
+            }
+        });
+        
+        // Mise à jour des statistiques
+        updateStats();
+    }, 2000); // Mise à jour toutes les 2 secondes
+});
+
+// Variables globales pour la suppression avancée
+let currentClientToDelete = null;
+
+// Fonction pour rechercher un client pour suppression
+window.searchClientForDeletion = function() {
+    const searchTerm = document.getElementById('searchClient').value.trim();
+    const searchResult = document.getElementById('searchResult');
+    const searchError = document.getElementById('searchError');
+    const errorMessage = document.getElementById('errorMessage');
+    
+    // Masquer les résultats précédents
+    searchResult.style.display = 'none';
+    searchError.style.display = 'none';
+    
+    if (!searchTerm) {
+        errorMessage.textContent = 'Veuillez entrer un ID client ou un nom';
+        searchError.style.display = 'block';
+        return;
+    }
+    
+    // Récupérer les clients depuis Django
+    const djangoClients = JSON.parse('{{ clients|escapejs }}');
+    
+    // Rechercher le client par ID ou nom
+    const foundClient = djangoClients.find(client => 
+        client.client_id && client.client_id.toLowerCase() === searchTerm.toLowerCase() ||
+        client.username && client.username.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    
+    if (foundClient) {
+        // Afficher les informations du client
+        currentClientToDelete = foundClient;
+        const clientInfo = document.getElementById('clientInfo');
+        
+        clientInfo.innerHTML = `
+            <div>
+                <strong>Nom:</strong> ${foundClient.username}
+            </div>
+            <div>
+                <strong>ID Client:</strong> ${foundClient.client_id || 'Non défini'}
+            </div>
+            <div>
+                <strong>Email:</strong> ${foundClient.email || 'Non défini'}
+            </div>
+            <div>
+                <strong>Quartier:</strong> ${foundClient.quartier || 'Non défini'}
+            </div>
+            <div>
+                <strong>Solde:</strong> ${foundClient.solde || 0} FC
+            </div>
+            <div>
+                <strong>Statut:</strong> 
+                <span style="color: ${foundClient.actif ? '#28a745' : '#dc3545'}; font-weight: bold;">
+                    ${foundClient.actif ? 'Actif' : 'Inactif'}
+                </span>
+            </div>
+        `;
+        
+        searchResult.style.display = 'block';
+    } else {
+        errorMessage.textContent = `Aucun client trouvé avec l'ID ou le nom "${searchTerm}"`;
+        searchError.style.display = 'block';
+    }
+};
+
+// Fonction pour confirmer la suppression
+window.confirmDeletion = function() {
+    if (!currentClientToDelete) {
+        alert('Aucun client sélectionné pour suppression');
+        return;
+    }
+    
+    const clientName = currentClientToDelete.username;
+    const clientId = currentClientToDelete.client_id || 'Non défini';
+    
+    const confirmation = confirm(
+        `⚠️ ATTENTION - Suppression définitive\n\n` +
+        `Êtes-vous absolument sûr de vouloir supprimer le client :\n\n` +
+        `Nom: ${clientName}\n` +
+        `ID: ${clientId}\n\n` +
+        `Cette action est irréversible et supprimera définitivement :\n` +
+        `• Le compte utilisateur\n` +
+        `• Toutes les données de consommation\n` +
+        `• L'historique des paiements\n` +
+        `• Les informations de profil\n\n` +
+        `Cliquez sur "OK" pour confirmer la suppression.`
+    );
+    
+    if (confirmation) {
+        // Créer un formulaire pour la suppression
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.innerHTML = `
+            <input type="hidden" name="delete_client" value="${currentClientToDelete.id}">
+            <input type="hidden" name="csrfmiddlewaretoken" value="${document.querySelector('[name=csrfmiddlewaretoken]').value}">
+        `;
+        document.body.appendChild(form);
+        form.submit();
+    }
+};
+
+// Fonction pour annuler la recherche
+window.cancelSearch = function() {
+    document.getElementById('searchClient').value = '';
+    document.getElementById('searchResult').style.display = 'none';
+    document.getElementById('searchError').style.display = 'none';
+    currentClientToDelete = null;
+};
+
+// Fonction pour supprimer un client (depuis les cartes)
+window.deleteClient = function(clientId, clientName) {
+    const confirmation = confirm(
+        `Êtes-vous sûr de vouloir supprimer le client "${clientName}" ?\n\n` +
+        `Cette action est irréversible.`
+    );
+    
+    if (confirmation) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.innerHTML = `<input type="hidden" name="delete_client" value="${clientId}">`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+};
+</script>
+</body>
+</html>
